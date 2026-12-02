@@ -967,7 +967,53 @@ cancelSettingsButton.addEventListener("click", () => {
 });
 // ReuseHub - Load Saved Listings
 
-const savedListings = JSON.parse(localStorage.getItem("reusehub-listings")) || [];
+const savedListings = JSON.parse(
+    localStorage.getItem("reusehub-listings")
+) || [];
+
+// Remove exact duplicate entries already saved
+const uniqueListings = [];
+const seenListings = new Set();
+
+savedListings.forEach(listing => {
+    const key = JSON.stringify([
+        listing.name,
+        listing.category,
+        listing.price,
+        listing.condition,
+        listing.type,
+        listing.description,
+        listing.availability
+    ]);
+
+    if (!seenListings.has(key)) {
+        seenListings.add(key);
+        uniqueListings.push(listing);
+    }
+});
+
+// Save the cleaned list
+localStorage.setItem("reusehub-listings", JSON.stringify(uniqueListings));
+
+// Use the cleaned list when loading
+savedListings.splice(0, savedListings.length, ...uniqueListings);
+
+// If the sample Mathematics book is already saved,
+// remove its static HTML copies before loading the saved version
+if (savedListings.some(listing => listing.name === "Engineering Mathematics-I")) {
+    document.querySelector(
+        '#listings-content .my-listing-card[data-name="Engineering Mathematics-I"]'
+    )?.remove();
+
+    document.querySelectorAll(".browse-card").forEach(card => {
+        if (
+            card.querySelector("h3")?.textContent.trim() ===
+            "Engineering Mathematics-I"
+        ) {
+            card.remove();
+        }
+    });
+}
 
 isLoadingListings = true;
 
@@ -1445,3 +1491,4 @@ const profileUpdatedOk = document.querySelector("#profile-updated-ok");
 profileUpdatedOk.addEventListener("click", () => {
     profileUpdatedPopup.classList.remove("show");
 });
+
