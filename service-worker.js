@@ -1,6 +1,6 @@
 // ReuseHub - Service Worker
 
-const CACHE_NAME = "reusehub-v2";
+const CACHE_NAME = "reusehub-v3";
 
 const FILES_TO_CACHE = [
     "./",
